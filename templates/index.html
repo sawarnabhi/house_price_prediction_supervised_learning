@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict House Price</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 30px auto; padding: 20px; }
+        .form-group { margin-bottom: 12px; }
+        input, select { width: 100%; padding: 8px; box-sizing: border-box; }
+        input[type="submit"] { background-color: rgb(6, 6, 235); color: white; border: none; font-weight: bold; cursor: pointer; padding: 10px; margin-top: 10px; }
+        .result { margin-top: 20px; padding: 15px; background-color: #e8f4ea; border-radius: 5px; color: #1e7e34; text-align: center; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 style="color: rgb(6, 6, 235);">Let's Predict Price of the House</h1>
+    </header>
+
+    <main>
+        <form action="/" method="POST">
+            <div class="form-group">
+                <input type="number" step="any" placeholder="Enter longitude" name="longitude" required>
+            </div>
+            <div class="form-group">
+                <input type="number" step="any" placeholder="Enter latitude" name="latitude" required>
+            </div>
+            <div class="form-group">
+                <input type="number" step="any" placeholder="Enter housing_median_age" name="housing_median_age" required>
+            </div>
+            <div class="form-group">
+                <input type="number" step="any" placeholder="Enter total_rooms" name="total_rooms" required>
+            </div>
+            <div class="form-group">
+                <input type="number" step="any" placeholder="Enter total_bedrooms" name="total_bedrooms" required>
+            </div>
+            <div class="form-group">
+                <input type="number" step="any" placeholder="Enter population" name="population" required>
+            </div>
+            <div class="form-group">
+                <input type="number" step="any" placeholder="Enter households" name="households" required>
+            </div>
+            <div class="form-group">
+                <input type="number" step="any" placeholder="Enter median_income" name="median_income" required>
+            </div>
+
+            <div class="form-group">
+                <select name="ocean_proximity" id="ocean_proximity" required>
+                    <option value="" disabled selected>Select Ocean Proximity</option>
+                    <option value="<1H OCEAN">&lt;1H OCEAN</option>
+                    <option value="INLAND">INLAND</option>
+                    <option value="ISLAND">ISLAND</option>
+                    <option value="NEAR OCEAN">NEAR OCEAN</option>
+                    <option value="NEAR BAY">NEAR BAY</option>
+                </select>
+            </div>
+
+            <input type="submit" value="Get the Price ->">
+        </form>
+
+        {% if prediction %}
+        <div class="result">
+            <h2>Estimated Price: {{ prediction }}</h2>
+        </div>
+        {% endif %}
+    </main>
+</body>
+
+</html>
