@@ -48,38 +48,50 @@ if not os.path.exists(MODEL_FILE):
     split_rate = StratifiedShuffleSplit(n_splits = 1, test_size = 0.2, random_state = 42)
 
     for train_index, test_index in split_rate.split(housing, housing['income_cat']):
+        train_set = housing.loc[train_index].drop(columns = ['income_cat'])
         test_set = housing.loc[test_index].drop(columns = ['income_cat'])
-        test_set.to_csv('documents/input.csv', index = False)
-        housing = housing.loc[train_index].drop(columns = ['income_cat'])
+    test_set.to_csv('documents/input.csv', index = False)
         
     # 3. Separating Features & labels 
-    housing_features = housing.drop(columns = ['median_house_value'])
-    housing_labels = housing['median_house_value'].copy()
+    housing_features = train_set.drop(columns = ['median_house_value'])
+    housing_labels = train_set['median_house_value'].copy()
     
-    # 4.Separate list and Categorical Columns
+    # 4.Identify Numerical and Categorical Attributes
     nums_attribs = housing_features.drop(columns = ['ocean_proximity']).columns.tolist()
     cat_attribs = ['ocean_proximity']
-    
+
+    # 5. Build and Run Pipeline
     my_pipeline = build_pipeline(nums_attribs, cat_attribs)
     housing_prepared = my_pipeline.fit_transform(housing_features)
-    
+
+    # 6. Train Random Forest Model
     model = RandomForestRegressor(random_state = 42)
     model.fit(housing_prepared, housing_labels)
-    
+
+    # 7. Save Model & Pipeline Artifacts
     joblib.dump(model, MODEL_FILE)
     joblib.dump(my_pipeline, PIPELINE_FILE)
     print('Model is Trained! Congrats')
 
 else:
-    #Lets do inference
+    # --- INFERENCE PHASE ---
     model = joblib.load(MODEL_FILE)
     my_pipeline = joblib.load(PIPELINE_FILE)
     
     input_data = pd.read_csv('documents/input.csv')
+
+    # Drop label column if present
+    if 'median_house_value' in input_data.columns:
+        inference_features = input_data.drop(columns=['median_house_value'])
+    else:
+        inference_features = input_data.copy()
+
+    # Run Predictions
+    transformed_input = my_pipeline.transform(inference_features)
+    predictions = model.predict(transformed_input)
+
     
-    transformed_input = my_pipeline.transform(input_data)
-    predict = model.predict(transformed_input)
-    input_data['median_house_value_predict'] = predict
-    
+    # Save Results
+    input_data['median_house_value_predict'] = predictions
     input_data.to_csv('documents/output.csv', index = False)
-    print('Inference is Complete, Result is saved to output.csv')
+    print("Inference Complete: Predictions saved to documents/output.csv")
