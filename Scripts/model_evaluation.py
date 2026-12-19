@@ -8,12 +8,12 @@ from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import root_mean_squared_error
+from sklearn.neighbors import KNeighborsRegressor
 from sklearn.model_selection import cross_val_score
 
 
 # 1. Load Data
-housing = pd.read_csv('documents/housing.csv')
+housing = pd.read_csv('Sample Files/housing.csv')
 
 # 2. Create a Stratified test set 
 housing['income_cat'] = pd.cut(housing['median_income'], 
@@ -36,7 +36,6 @@ nums_attribs = housing_features.drop(columns = ['ocean_proximity']).columns.toli
 cat_attribs = ['ocean_proximity']
 
 # 5. Pipelines
-
 # Numerical Pipeline -> For numerical columns
 num_pipeline = Pipeline([
     ('imputer', SimpleImputer(strategy='median')),
@@ -57,45 +56,52 @@ full_pipeline = ColumnTransformer([
 # 6. Transform the data
 housing_prepared = full_pipeline.fit_transform(housing_features)
 
-# 7. Train the Model
-
+# 7. Model Evaluation
 def check_rmse(features_data, label_data):
-    # Linear Regression Model
-    lin_reg = LinearRegression()
-    lin_reg.fit(features_data, label_data)
-    lin_pred = lin_reg.predict(features_data)
-    # lin_rmse = root_mean_squared_error(label_data, lin_pred)
-    # print(f'The root mean sqaure error for the Linear Regression is {lin_rmse}')
-    lin_rmses = -cross_val_score(lin_reg, housing_prepared, housing_labels, 
-                                scoring= 'neg_root_mean_squared_error',
-                                    cv = 10)
-    m = pd.Series(lin_rmses).describe().loc['mean']
-    print(f'The root mean sqaure error for the Linear Regression is {m}')
-
-    # DecisionTree Model
-    dec_reg = DecisionTreeRegressor()
-    dec_reg.fit(features_data, label_data)
-    dec_pred = dec_reg.predict(features_data)
-    # dec_rmse = root_mean_squared_error(label_data, dec_pred)
-    # print(f'The root mean sqaure error for the DecionTree Regression is {dec_rmse}')
-    dec_rmses = -cross_val_score(dec_reg, housing_prepared, housing_labels, 
-                                scoring= 'neg_root_mean_squared_error',
-                                cv = 10)
-    m = pd.Series(dec_rmses).describe().loc['mean']
-    print(f'The root mean sqaure error for the DecisionTree Regression is {m}')
-
-    # RandomForest Model
-    ran_reg = RandomForestRegressor()
-    ran_reg.fit(features_data, label_data)
-    ran_pred = ran_reg.predict(features_data)
-    # ran_rmse = root_mean_squared_error(label_data, ran_pred)
-    # print(f'The root mean sqaure error for the RandomForest Regression is {ran_rmse}')
-    ran_rmses = -cross_val_score(ran_reg, housing_prepared, housing_labels, 
-                                scoring= 'neg_root_mean_squared_error',
-                                    cv = 10)
-    m = pd.Series(ran_rmses).describe().loc['mean']
-    print(f'The root mean sqaure error for the RandomForest Regression is {m}')
+    validation_score = []
     
-check_rmse(housing_prepared, housing_labels)
+    #1. Linear Regression
+    lin_reg = LinearRegression()
+    lin_score = cross_val_score(
+        estimator=lin_reg, 
+        X=housing_prepared, 
+        y=housing_labels, 
+        cv = 5)
+    validation_score.append(['Linear Regression',lin_score.mean()])
+
+    #2. DecisionTree
+    dec_reg = DecisionTreeRegressor(max_depth=3)
+    dec_score = cross_val_score(
+        estimator=dec_reg, 
+        X=housing_prepared, 
+        y=housing_labels, 
+        cv = 5)
+    validation_score.append(['Descision Tree',dec_score.mean()])
+
+    #3. RandomForest
+    rf_reg = RandomForestRegressor(n_estimators=201)
+    rf_score = cross_val_score(
+        estimator=rf_reg, 
+        X=housing_prepared, 
+        y=housing_labels, 
+        cv = 5)
+    validation_score.append(['Random Forest',rf_score.mean()])
+    
+    #4. KNN
+    knn_reg = KNeighborsRegressor(n_neighbors=5)
+    knn_score = cross_val_score(
+        estimator=knn_reg, 
+        X=housing_prepared, 
+        y=housing_labels, 
+        cv = 5)
+    validation_score.append(['KNN',knn_score.mean()])
+    
+    scores = pd.DataFrame(validation_score, columns=['Model', 'Validation Score'])
+    scores['Rank'] = scores['Validation Score'].rank(ascending=False, method='dense')
+    return scores
+    
+# 8. Validation Scores
+validation_score = check_rmse(housing_prepared, housing_labels)
+print(validation_score)
 
 

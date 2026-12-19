@@ -2,16 +2,12 @@ import pandas as pd
 import numpy as np
 import os
 import joblib
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
-from sklearn.linear_model import LinearRegression
-from sklearn.tree import DecisionTreeRegressor
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import root_mean_squared_error
-from sklearn.model_selection import cross_val_score
 
 MODEL_FILE = 'model.pkl'
 PIPELINE_FILE = 'pipeline.pkl'
@@ -35,12 +31,11 @@ def build_pipeline(nums_attribs, cat_attribs):
     ])  
     return full_pipeline
 
-if not os.path.exists(MODEL_FILE):
-    #-> lets train the model
+if not os.path.exists(MODEL_FILE): #-> lets train the model
     # 1. Load Data
-    housing = pd.read_csv('documents/housing.csv')
+    housing = pd.read_csv('Sample Files/housing.csv')
 
-    # 2. Create a Stratified test set 
+    # 2. Train Test Split
     housing['income_cat'] = pd.cut(housing['median_income'], 
                                 bins = [0, 1.5, 3.0, 4.5, 6.0, np.inf],
                                 labels = [1, 2, 3, 4, 5])
@@ -50,13 +45,13 @@ if not os.path.exists(MODEL_FILE):
     for train_index, test_index in split_rate.split(housing, housing['income_cat']):
         train_set = housing.loc[train_index].drop(columns = ['income_cat'])
         test_set = housing.loc[test_index].drop(columns = ['income_cat'])
-    test_set.to_csv('documents/input.csv', index = False)
+    test_set.to_csv('Sample Files/input.csv', index = False)
         
     # 3. Separating Features & labels 
     housing_features = train_set.drop(columns = ['median_house_value'])
     housing_labels = train_set['median_house_value'].copy()
     
-    # 4.Identify Numerical and Categorical Attributes
+    # 4. Seperating Numerical and Categorical Attributes
     nums_attribs = housing_features.drop(columns = ['ocean_proximity']).columns.tolist()
     cat_attribs = ['ocean_proximity']
 
@@ -71,14 +66,14 @@ if not os.path.exists(MODEL_FILE):
     # 7. Save Model & Pipeline Artifacts
     joblib.dump(model, MODEL_FILE)
     joblib.dump(my_pipeline, PIPELINE_FILE)
-    print('Model is Trained! Congrats')
+    print('Model is Trained!')
 
 else:
     # --- INFERENCE PHASE ---
     model = joblib.load(MODEL_FILE)
     my_pipeline = joblib.load(PIPELINE_FILE)
     
-    input_data = pd.read_csv('documents/input.csv')
+    input_data = pd.read_csv('Sample Files/input.csv')
 
     # Drop label column if present
     if 'median_house_value' in input_data.columns:
@@ -90,8 +85,7 @@ else:
     transformed_input = my_pipeline.transform(inference_features)
     predictions = model.predict(transformed_input)
 
-    
     # Save Results
     input_data['median_house_value_predict'] = predictions
-    input_data.to_csv('documents/output.csv', index = False)
-    print("Inference Complete: Predictions saved to documents/output.csv")
+    input_data.to_csv('Sample Files/output.csv', index = False)
+    print("Inference Complete: Predictions saved to Sample Files/output.csv")
