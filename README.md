@@ -14,7 +14,7 @@ An end-to-end supervised machine learning web application that predicts median h
 
 ## 📋 Overview
 
-`house_prediction_supervised_learning` is a complete machine learning pipeline built to estimate residential property prices in California. The project covers data preprocessing, comparative evaluation of four regression algorithms, model serialization with `joblib`, and deployment through an interactive **Flask** web interface where users can input housing features and receive real-time price predictions.
+`house_price_prediction_supervised_learning` is a complete machine learning pipeline built to estimate residential property prices in California. The project covers data preprocessing, comparative evaluation of four regression algorithms, model serialization with `joblib`, and deployment through an interactive **Flask** web interface where users can input housing features and receive real-time price predictions.
 
 ---
 
@@ -79,7 +79,7 @@ house_prediction_supervised_learning/
    - Handled missing numerical values with `SimpleImputer`.
    - Scaled numerical features with `StandardScaler`.
    - Encoded the categorical `ocean_proximity` column with `OneHotEncoder`.
-3. **Model Evaluation (`Scripts/model_evaluation.py`):** Trained and compared four supervised regression algorithms using **Cross-Validation (`cross_val_score`)** and **RMSE (Root Mean Squared Error)**:
+3. **Model Evaluation (`Scripts/model_evaluation.py`):** Trained and compared four supervised regression algorithms using **Cross-Validation (`cross_val_score`)**:
    - Linear Regression (`LinearRegression`)
    - Decision Tree Regressor (`DecisionTreeRegressor`)
    - Random Forest Regressor (`RandomForestRegressor`)
@@ -109,7 +109,7 @@ Below is the **Actual Price vs. Predicted Price** comparison (green = actual pri
 
 ### 1. Clone the Repository
 ```bash
-git clone [https://github.com/sawarnabhi/house_prediction_supervised_learning.git](https://github.com/sawarnabhi/house_prediction_supervised_learning.git)
+git clone [https://github.com/sawarnabhi/house_price_prediction_supervised_learning.git](https://github.com/sawarnabhi/house_price_prediction_supervised_learning.git)
 ```
 
 ### 2. Install Dependencies
