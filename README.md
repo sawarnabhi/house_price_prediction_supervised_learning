@@ -27,7 +27,7 @@ Accurately estimating real estate prices is challenging due to the complex, non-
 ## 📁 Folder Structure
 
 ```text
-house_prediction_supervised_learning/
+house_price_prediction_supervised_learning/
 ├── Sample Files/
 │   ├── housing.csv               # Kaggle California Housing dataset
 │   ├── input.csv                 # Sample unseen/test records for batch inference
